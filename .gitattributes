@@ -1,2 +1,5 @@
 # Set the default behavior, in case people don't have core.autocrlf set.
 * text=auto
+
+# git apply treats a CR in a patch as a corrupt hunk. Keep these LF on Windows.
+*.patch text eol=lf

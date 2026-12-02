@@ -50,6 +50,20 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   )
 endif ()
 
+# curl 7.75's feature tests disagree with nonblock.c on MinGW. The
+# ioctlsocket FIONBIO probe passes an int* (a hard error against winsock's
+# u_long*), so it is recorded as missing. The Amiga "camel" probe actually
+# calls ioctlsocket with a long* (only a signedness warning), so it is
+# recorded as present, and lib/nonblock.c then calls the undeclared
+# IoctlSocket. GCC 15 rejects that. The real Windows branch already uses
+# unsigned long, which matches MinGW's ioctlsocket.
+if(MINGW)
+  set(_curl_platform_flags ${_curl_platform_flags}
+    -DHAVE_IOCTLSOCKET_FIONBIO=1
+    -DHAVE_IOCTLSOCKET_CAMEL=0
+    -DHAVE_IOCTLSOCKET_CAMEL_FIONBIO=0)
+endif()
+
 if (BUILD_SHARED_LIBS)
   set(_curl_static OFF)
 else()

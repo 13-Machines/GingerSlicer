@@ -13,8 +13,16 @@ endif()
 
 if (MSVC)
     set(_wx_edge "-DwxUSE_WEBVIEW_EDGE=ON")
+    set(_wx_ie "-DwxUSE_WEBVIEW_IE=OFF")
+elseif (WIN32)
+    # MinGW has no WebView2 default. The IE backend is what actually
+    # produces libwx_mswu_webview; leaving both backends off makes wx
+    # force wxUSE_WEBVIEW off while wx-config still names the missing lib.
+    set(_wx_edge "-DwxUSE_WEBVIEW_EDGE=OFF")
+    set(_wx_ie "-DwxUSE_WEBVIEW_IE=ON")
 else ()
     set(_wx_edge "-DwxUSE_WEBVIEW_EDGE=OFF")
+    set(_wx_ie "-DwxUSE_WEBVIEW_IE=OFF")
 endif ()
 
 # Note: The flatpak build builds wxwidgets separately due to CI size constraints.
@@ -24,6 +32,7 @@ endif ()
 
 gingerslicer_add_cmake_project(
     wxWidgets
+    PATCH_COMMAND ${CMAKE_COMMAND} -DSRC=<SOURCE_DIR> -P ${CMAKE_CURRENT_LIST_DIR}/static-wx-config.cmake
     GIT_REPOSITORY "https://github.com/SoftFever/Orca-deps-wxWidgets"
     GIT_SHALLOW ON
     DEPENDS ${PNG_PKG} ${ZLIB_PKG} ${EXPAT_PKG} ${JPEG_PKG}
@@ -42,7 +51,7 @@ gingerslicer_add_cmake_project(
         -DwxUSE_WEBREQUEST=ON
         -DwxUSE_WEBVIEW=ON
         ${_wx_edge}
-        -DwxUSE_WEBVIEW_IE=OFF
+        ${_wx_ie}
         -DwxUSE_REGEX=builtin
         -DwxUSE_LIBXPM=builtin
         -DwxUSE_LIBSDL=OFF
