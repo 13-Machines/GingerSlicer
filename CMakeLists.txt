@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.13)
 
-# Verify that your CMake version is exactly 3.31.x series or lower on windows
-if ( ((MSVC) OR (WIN32)) AND (${CMAKE_VERSION} VERSION_GREATER_EQUAL "4.0") )
-    message(FATAL_ERROR "Only cmake versions between 3.13.x and 3.31.x is supported on windows. Detected version: ${CMAKE_VERSION}")
+# CMake 4 dropped projects that declare cmake_minimum_required() below 3.5.
+# Vendored and downloaded deps still do. This lets those configures proceed.
+if (CMAKE_VERSION VERSION_GREATER_EQUAL "4.0" AND NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 endif()
 
 if (WIN32)
@@ -54,6 +55,12 @@ if (APPLE)
 endif ()
 
 project(GingerSlicer)
+
+# The Visual Studio generator path is verified on CMake 3.31.x. MSYS2 UCRT64
+# (Ninja + GCC) uses CMake 4.
+if (MSVC AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.0")
+    message(FATAL_ERROR "MSVC builds need CMake 3.13 through 3.31. Detected version: ${CMAKE_VERSION}")
+endif()
 
 include("version.inc")
 include(GNUInstallDirs)

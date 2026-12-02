@@ -20,7 +20,8 @@
 # therefore, unfortunatelly, the installation cannot be copied/moved elsewhere without re-installing wxWidgets.
 #
 
-cmake_minimum_required(VERSION 3.2)
+cmake_minimum_required(VERSION 3.13)
+
 if (APPLE)
     # if CMAKE_OSX_DEPLOYMENT_TARGET is not set, set it to 11.3
     if (NOT CMAKE_OSX_DEPLOYMENT_TARGET)
@@ -238,6 +239,9 @@ elseif (MINGW)
     include("deps-mingw.cmake")
 else()
     include("deps-linux.cmake")
+endif()
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.0")
+    list(APPEND DEP_CMAKE_OPTS "-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5")
 endif()
 
 if(FLATPAK)
